@@ -14,8 +14,3 @@
 
 - 78 unit tests covering auth, client, workspace, paginator, errors, token store, and utilities
 - MSW-based HTTP mocking for realistic API simulation
-
-### ❤️ Thank You
-
-- Claude Opus 4.6
-- dreadylocks
