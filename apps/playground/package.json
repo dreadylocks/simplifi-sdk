@@ -1,0 +1,16 @@
+{
+  "name": "@org/playground",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "projectType": "application",
+    "tags": [
+      "scope:playground"
+    ]
+  },
+  "dependencies": {
+    "@reduxjs/toolkit": "*",
+    "react-redux": "*",
+    "simplifi-sdk": "*"
+  }
+}

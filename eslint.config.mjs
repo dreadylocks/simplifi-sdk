@@ -26,16 +26,16 @@ export default [
               onlyDependOnLibsWithTags: ['scope:shared'],
             },
             {
-              sourceTag: 'scope:async',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:async'],
+              sourceTag: 'scope:simplifi-sdk',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:simplifi-sdk'],
             },
             {
-              sourceTag: 'scope:colors',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:colors'],
-            },
-            {
-              sourceTag: 'scope:strings',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:strings'],
+              sourceTag: 'scope:playground',
+              onlyDependOnLibsWithTags: [
+                'scope:shared',
+                'scope:simplifi-sdk',
+                'scope:playground',
+              ],
             },
           ],
         },

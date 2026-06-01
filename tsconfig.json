@@ -4,16 +4,13 @@
   "files": [],
   "references": [
     {
-      "path": "./packages/strings"
+      "path": "./packages/simplifi-sdk"
     },
     {
-      "path": "./packages/colors"
+      "path": "./apps/playground-e2e"
     },
     {
-      "path": "./packages/async"
-    },
-    {
-      "path": "./packages/utils"
+      "path": "./apps/playground"
     }
   ]
 }

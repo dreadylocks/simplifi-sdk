@@ -1,203 +1,107 @@
-# Nx TypeScript Repository
+# simplifi-sdk
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Unofficial Node.js SDK for [Quicken Simplifi](https://www.quicken.com/simplifi/).
 
-✨ A repository showcasing key [Nx](https://nx.dev) features for TypeScript monorepos ✨
-🚀 If you haven't connected to Nx Cloud yet, [complete your setup here](https://cloud.nx.app/setup/connect-workspace/guide). Get faster builds with remote caching, distributed task execution, and self-healing CI. [See how your workspace can benefit](#nx-cloud).
-## 📦 Project Overview
+Pull your accounts, transactions, categories, and tags programmatically. Handles authentication (including MFA), automatic token refresh, and pagination.
 
-This repository demonstrates a production-ready TypeScript monorepo with:
-
-- **3 Publishable Packages** - Ready for NPM publishing
-
-  - `@org/strings` - String manipulation utilities
-  - `@org/async` - Async utility functions with retry logic
-  - `@org/colors` - Color conversion and manipulation utilities
-
-- **1 Internal Library**
-  - `@org/utils` - Shared utilities (private, not published)
-
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
-# Clone the repository
-git clone <your-fork-url>
-cd typescript-template
-
-# Install dependencies
 npm install
-
-# Build all packages
-npx nx run-many -t build
-
-# Run tests
-npx nx run-many -t test
-
-# Lint all projects
-npx nx run-many -t lint
-
-# Run everything in parallel
-npx nx run-many -t lint test build --parallel=3
-
-# Visualize the project graph
-npx nx graph
+npm run build
 ```
 
-## ⭐ Featured Nx Capabilities
+### Start the Playground
 
-This repository showcases several powerful Nx features:
-
-### 1. 🔒 Module Boundaries
-
-Enforces architectural constraints using tags. Each package has specific dependencies it can use:
-
-- `scope:shared` (utils) - Can be used by all packages
-- `scope:strings` - Can only depend on shared utilities
-- `scope:async` - Can only depend on shared utilities
-- `scope:colors` - Can only depend on shared utilities
-
-**Try it out:**
+The playground is a React app for QA-testing the SDK against your real Simplifi account:
 
 ```bash
-# See the current project graph and boundaries
-npx nx graph
-
-# View a specific project's details
-npx nx show project strings --web
+npm run dev
 ```
 
-[Learn more about module boundaries →](https://nx.dev/features/enforce-module-boundaries)
+Open [http://localhost:4200](http://localhost:4200), sign in with your Simplifi credentials, and browse your accounts, transactions, categories, and tags. The SDK runs server-side (in Vite middleware) so there are no CORS issues. Your session survives page refreshes.
 
-### 2. 🛠️ Custom Run Commands
+### Use the SDK in Code
 
-Packages can define custom commands beyond standard build/test/lint:
+```typescript
+import { SimplifiClient } from 'simplifi-sdk';
 
-```bash
-# Run the custom build-base command for strings package
-npx nx run strings:build-base
+const client = new SimplifiClient({
+  onMfaRequired: async (info) => {
+    console.log(`MFA code sent via ${info.channel}`);
+    return prompt('Enter code: ');
+  },
+});
 
-# See all available targets for a project
-npx nx show project strings
+await client.login('you@example.com', 'your-password');
+
+const ws = await client.workspace();
+const transactions = await ws.transactions();
 ```
 
-[Learn more about custom run commands →](https://nx.dev/concepts/executors-and-configurations)
+See the [package README](./packages/simplifi-sdk/README.md) for full API documentation.
 
-### 3. 🔧 Self-Healing CI
+## Scripts
 
-The CI pipeline includes `nx fix-ci` which automatically identifies and suggests fixes for common issues. To test it, you can make a change to `async-retry.spec.ts` so that it fails, and create a PR.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the playground at localhost:4200 |
+| `npm run build` | Build all packages |
+| `npm test` | Run all unit tests |
+| `npm run test:sdk` | Run SDK unit tests only |
+| `npm run test:e2e` | Run playground Playwright E2E tests |
+| `npm run lint` | Lint all packages |
+| `npm run check` | Build + test + lint everything |
 
-```bash
-# Run tests and see the failure
-npx nx test async
+## Packages
 
-# In CI, this command provides automated fixes
-npx nx fix-ci
-```
+| Package | Description |
+|---|---|
+| [`simplifi-sdk`](./packages/simplifi-sdk/) | Core SDK library |
+| [`playground`](./apps/playground/) | React app for QA testing the SDK |
+| [`playground-e2e`](./apps/playground-e2e/) | Playwright E2E tests for the playground |
 
-[Learn more about self-healing CI →](https://nx.dev/ci/features/self-healing-ci)
-
-### 4. 📦 Package Publishing
-
-Manage releases and publishing with Nx Release:
-
-```bash
-# Dry run to see what would be published
-npx nx release --dry-run
-
-# Version and release packages
-npx nx release
-
-# Publish only specific packages
-npx nx release publish --projects=strings,colors
-```
-
-[Learn more about Nx Release →](https://nx.dev/features/manage-releases)
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-├── packages/
-│   ├── strings/     [scope:strings] - String utilities (publishable)
-│   ├── async/       [scope:async]   - Async utilities (publishable)
-│   ├── colors/      [scope:colors]  - Color utilities (publishable)
-│   └── utils/       [scope:shared]  - Shared utilities (private)
-├── nx.json          - Nx configuration
-├── tsconfig.json    - TypeScript configuration
-└── eslint.config.mjs - ESLint with module boundary rules
+simplifi-sdk/
+  packages/
+    simplifi-sdk/             # Core SDK library
+      src/
+        index.ts              # Public API exports
+        lib/
+          client.ts           # SimplifiClient class
+          workspace.ts        # Workspace (scoped data access)
+          auth.ts             # OAuth auth flow + MFA
+          token-store.ts      # TokenStore interface + InMemoryTokenStore
+          paginator.ts        # Auto-pagination helper
+          errors.ts           # Error hierarchy
+          types.ts            # TypeScript types (union types, JSDoc)
+          utils.ts            # Opt-in helpers (filtering, balance display)
+  apps/
+    playground/               # React QA playground
+      server/
+        api-plugin.ts         # Vite middleware (runs SDK server-side)
+      src/
+        store/                # Redux Toolkit (auth, workspace slices)
+        components/           # React components (login, dashboard, panels)
+    playground-e2e/           # Playwright E2E tests
 ```
 
-## 🏷️ Understanding Tags
+## Contributing
 
-This repository uses tags to enforce module boundaries:
+1. Fork and clone the repo
+2. `npm install`
+3. Create a branch for your feature
+4. Write tests first (TDD) -- `npm run test:sdk`
+5. Implement until tests pass
+6. Run `npm run check` to verify everything
+7. Open a PR
 
-| Package        | Tag             | Can Import From        |
-| -------------- | --------------- | ---------------------- |
-| `@org/utils`   | `scope:shared`  | Nothing (base library) |
-| `@org/strings` | `scope:strings` | `scope:shared`         |
-| `@org/async`   | `scope:async`   | `scope:shared`         |
-| `@org/colors`  | `scope:colors`  | `scope:shared`         |
+## Disclaimer
 
-The ESLint configuration enforces these boundaries, preventing circular dependencies and maintaining clean architecture.
+This is an **unofficial** library. It works by impersonating the Quicken Simplifi web application. There is no public API, no official documentation, and no guarantee of stability. Use at your own risk.
 
-## 🧪 Testing Module Boundaries
+## License
 
-To see module boundary enforcement in action:
-
-1. Try importing `@org/colors` into `@org/strings`
-2. Run `npx nx lint strings`
-3. You'll see an error about violating module boundaries
-
-## 📚 Useful Commands
-
-```bash
-# Project exploration
-npx nx graph                                    # Interactive dependency graph
-npx nx list                                     # List installed plugins
-npx nx show project strings --web              # View project details
-
-# Development
-npx nx build strings                           # Build a specific package
-npx nx test async                              # Test a specific package
-npx nx lint colors                             # Lint a specific package
-
-# Running multiple tasks
-npx nx run-many -t build                       # Build all projects
-npx nx run-many -t test --parallel=3          # Test in parallel
-npx nx run-many -t lint test build            # Run multiple targets
-
-# Affected commands (great for CI)
-npx nx affected -t build                       # Build only affected projects
-npx nx affected -t test                        # Test only affected projects
-
-# Release management
-npx nx release --dry-run                       # Preview release changes
-npx nx release                                 # Create a new release
-```
-
-## Nx Cloud
-
-Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## 🔗 Learn More
-
-- [Nx Documentation](https://nx.dev)
-- [Module Boundaries](https://nx.dev/features/enforce-module-boundaries)
-- [Custom Commands](https://nx.dev/concepts/executors-and-configurations)
-- [Self-Healing CI](https://nx.dev/ci/features/self-healing-ci)
-- [Releasing Packages](https://nx.dev/features/manage-releases)
-- [Nx Cloud](https://nx.dev/ci/intro/why-nx-cloud)
-
-## 💬 Community
-
-Join the Nx community:
-
-- [Discord](https://go.nx.dev/community)
-- [X (Twitter)](https://twitter.com/nxdevtools)
-- [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [YouTube](https://www.youtube.com/@nxdevtools)
-- [Blog](https://nx.dev/blog)
+MIT

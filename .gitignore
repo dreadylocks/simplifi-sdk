@@ -49,3 +49,12 @@ vitest.config.*.timestamp*
 .claude/settings.local.json
 .nx/polygraph
 .nx/self-healing
+
+# AI agent instructions
+CLAUDE.md
+AGENTS.md
+
+# API response samples (contain sensitive data)
+*_response.json
+refresh_keys.json
+test-output

@@ -2,36 +2,61 @@
   "name": "@org/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "build": "npx nx run-many -t build",
+    "test": "npx nx run-many -t test",
+    "lint": "npx nx run-many -t lint",
+    "test:sdk": "npx nx test simplifi-sdk",
+    "test:e2e": "npx nx e2e playground-e2e",
+    "dev": "npx nx serve playground",
+    "check": "npx nx run-many -t build test lint",
+    "release": "npx nx release"
+  },
   "private": true,
   "devDependencies": {
     "@eslint/js": "^9.8.0",
+    "@nx/devkit": "22.7.5",
     "@nx/eslint": "22.7.5",
     "@nx/eslint-plugin": "22.7.5",
     "@nx/js": "22.7.5",
+    "@nx/playwright": "22.7.5",
+    "@nx/react": "^22.7.5",
     "@nx/vite": "22.7.5",
     "@nx/vitest": "22.7.5",
     "@nx/web": "22.7.5",
+    "@playwright/test": "^1.36.0",
     "@swc-node/register": "1.11.1",
     "@swc/core": "1.15.8",
     "@swc/helpers": "0.5.18",
+    "@tailwindcss/vite": "^4.3.0",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/react": "16.3.0",
     "@types/node": "20.19.9",
-    "@vitest/coverage-v8": "4.0.9",
-    "@vitest/ui": "4.0.9",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "@vitest/coverage-v8": "~4.1.0",
+    "@vitest/ui": "~4.1.0",
+    "ajv": "^8.0.0",
     "eslint": "~8.57.0",
     "jiti": "2.4.2",
+    "jsdom": "^27.1.0",
     "jsonc-eslint-parser": "^2.1.0",
     "nx": "22.7.5",
+    "postcss": "8.4.38",
     "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.0",
     "tslib": "^2.3.0",
     "typescript": "~5.9.2",
     "typescript-eslint": "^8.40.0",
     "verdaccio": "6.4.0",
     "vite": "^8.0.0",
-    "vitest": "4.0.9"
+    "vite-plugin-dts": "~4.5.0",
+    "vitest": "~4.1.0"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "nx": {
     "includedScripts": [],
@@ -46,5 +71,10 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.12.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-redux": "^9.3.0"
+  }
 }
