@@ -65,7 +65,9 @@
     },
     "changelog": {
       "workspaceChangelog": false,
-      "projectChangelogs": true
+      "projectChangelogs": {
+        "createRelease": "github"
+      }
     }
   },
   "targetDefaults": {
